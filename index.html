@@ -115,6 +115,13 @@ body {
 .done { text-align: center; }
 .donemark { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 24px auto 22px; }
 .done .card { text-align: left; }
+.notice { text-align: left; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 4px; font-size: 15px; line-height: 1.75; word-break: keep-all; }
+.notice h2 { font-size: 15px; font-weight: 700; margin: 22px 0 6px; }
+.notice p { margin: 0 0 8px; }
+.notice .soft { color: var(--ink-soft); font-size: 13.5px; }
+#acct { white-space: nowrap; user-select: all; }
+.copy { border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-soft); font-family: inherit; font-size: 12.5px; padding: 4px 9px; margin-left: 2px; cursor: pointer; }
+.copy:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
 .steps li { counter-increment: s; display: flex; gap: 10px; padding: 6px 0; line-height: 1.6; word-break: keep-all; }
 .steps li::before { content: counter(s); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--indigo-tint); color: var(--indigo); font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
@@ -195,7 +202,15 @@ body {
   <div class="donemark">✓</div>
   <h1 class="display">응답해 주셔서 <span class="hl">감사합니다!</span></h1>
   <p class="sub">보내 주신 답은 수업 준비에 참고할게요.</p>
-  <p class="fine" style="margin-top:24px">이 창은 닫으셔도 괜찮아요.</p>
+  <div class="notice">
+    <h2>수업 안내</h2>
+    <p>12월 7일(월) 20:00~22:00<br>온라인 구글 미트 (접속 링크는 당일 안내)</p>
+    <p>비개발자 눈높이 클로드 맛보기<br>클로드 시작하기, 공기업 실무 적용 사례, 실시간 라이브 데모</p>
+    <h2>참석 확정 안내</h2>
+    <p>참가비 5,000원을 12월 4일(금)까지 보내 주시면 참석이 확정돼요. 입금 후 톡방에 "성함 / 입금완료"를 남겨 주세요.</p>
+    <p>카카오뱅크 <span id="acct">3333-02-5051814</span> (학장기) <button class="copy" id="copyBtn" type="button">복사</button></p>
+    <p class="soft">12월 5일(토)까지 취소하시면 전액 환불해 드려요.</p>
+  </div>
 </section>
 
 </div>
@@ -352,6 +367,12 @@ async function submit() {
 // 이어서 답하는 중이면 소개 화면을 건너뛰고 바로 문항으로
 $("startBtn").addEventListener("click", () => { if (st.i > 0 || Object.keys(st.a).length) { show("quiz"); renderQ(); } else show("prev"); });
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { show(b.dataset.go); if (b.dataset.go === "quiz") renderQ(); }));
+$("copyBtn").addEventListener("click", async () => {
+  const b = $("copyBtn");
+  try { await navigator.clipboard.writeText($("acct").textContent.replace(/-/g, "")); b.textContent = "복사됨"; }
+  catch (e) { b.textContent = "길게 눌러 복사"; }
+  setTimeout(() => { b.textContent = "복사"; }, 2500);
+});
 $("homeBtn").addEventListener("click", () => show("start"));
 $("nextBtn").addEventListener("click", next);
 $("prevBtn").addEventListener("click", prev);
