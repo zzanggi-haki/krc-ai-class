@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 // 사전 설문 응답 → 구글 시트에 한 줄씩 쌓는 Apps Script
 // 설문 페이지가 { sheet: "탭 이름", rows: {"01. 이름": "...", ...}, submittedAt: "ISO 시각" } 을 POST 한다.
 // 이 설문 전용 시트의 '응답' 탭에 쌓는다. 탭이 없으면 새로 만든다.
@@ -32,7 +33,7 @@ function doPost(e) {
     }
 
     const when = data.submittedAt ? new Date(data.submittedAt) : new Date();
-    const line = headers.map(h => h === "제출 시각" ? when : (rows[h] !== undefined ? rows[h] : ""));
+    const line = headers.map(h => h === "제출 시각" ? when : (rows[h] !== undefined ? asText(rows[h]) : ""));
     sheet.appendRow(line);
 
     return ContentService.createTextOutput(JSON.stringify({ ok: true }))
@@ -43,6 +44,12 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// 응답이 =, +, -, @ 로 시작하면 시트가 수식으로 실행하므로 글자로만 저장한다
+function asText(v) {
+  const t = String(v);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
 
 // 배포 전 편집기에서 실행해 보는 용도: '응답' 탭에 테스트 한 줄이 생기면 정상 (확인 후 그 줄은 지우기)
