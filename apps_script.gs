@@ -5,7 +5,7 @@
 // 열 이름(1행)은 처음 받은 응답 기준으로 만들고, 새 문항이 생기면 오른쪽에 열을 덧붙인다.
 
 const SHEET_NAME = "응답";
-const ALLOWED_SHEETS = ["응답"];  // 이 목록에 있는 이름만 받는다
+const ALLOWED_SHEETS = ["응답", "스터디신청"];  // 이 목록에 있는 이름만 받는다
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
